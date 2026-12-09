@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreshSight shelf check - prototype v3.1</title>
+<style>
+/* colours */
+:root {
+  --ink: #14191f;
+  --sub: #5b6670;
+  --line: #e3e7eb;
+  --bg: #f4f5f7;
+  --brand: #0f5132;
+  --brand2: #e8f2ec;
+  --red: #b42318;
+  --amber: #9a5b05;
+  --blue: #1d4f91;
+  --green: #1d7a45;
+  --card: #fff;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;
+  background: #e9ecef;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* phone frame */
+.wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 10px 4px;
+}
+.phone {
+  width: 390px;
+  max-width: 100%;
+  height: calc(100vh - 28px);
+  max-height: 900px;
+  min-height: 600px;
+  background: var(--bg);
+  border-radius: 46px;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #1b1f23,0 0 0 11px #3a4047,0 24px 60px rgba(0,0,0,.28);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.status {
+  height: 44px;
+  background: var(--brand);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px 0 30px;
+  font-size: 15px;
+  font-weight: 600;
+  flex: none;
+}
+.status .isl {
+  width: 110px;
+  height: 30px;
+  background: #000;
+  border-radius: 20px;
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+}
+.status svg {
+  height: 12px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+/* green top bar */
+.bar {
+  background: var(--brand);
+  color: #fff;
+  padding: 6px 14px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+.bar h1 {
+  font-size: 19px;
+  margin: 0;
+  flex: 1;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar button {
+  background: rgba(255,255,255,.14);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.body {
+  flex: 1;
+  padding: 14px 14px 90px;
+  overflow: auto;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible,input:focus-visible {
+  outline: 3px solid #f5b400;
+  outline-offset: 2px;
+}
+
+/* cards and text */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+.big {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -.01em;
+}
+.p {
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0;
+}
+.small {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* list rows */
+.lane {
+  margin: 18px 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  text-align: left;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+.row.done {
+  opacity: .5;
+}
+.ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+}
+.ic svg {
+  width: 18px;
+  height: 18px;
+}
+.thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+  background: #efeae0;
+  overflow: hidden;
+}
+.c-check {
+  background: var(--red);
+}
+.c-retake {
+  background: var(--blue);
+}
+.c-discount {
+  background: var(--amber);
+}
+.c-keep {
+  background: var(--green);
+}
+.row b {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+}
+.row span {
+  font-size: 13.5px;
+  color: var(--sub);
+}
+.tag {
+  margin-left: auto;
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: #f0f2f4;
+  color: var(--sub);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* item screen */
+.photo {
+  width: 100%;
+  height: 200px;
+  border-radius: 16px;
+  background: #d8d2c4;
+  overflow: hidden;
+  display: block;
+}
+.sugg {
+  border-left: 6px solid;
+  border-radius: 16px;
+}
+.sugg.check {
+  border-color: var(--red);
+}
+.sugg.retake {
+  border-color: var(--blue);
+}
+.sugg.discount {
+  border-color: var(--amber);
+}
+.sugg.keep {
+  border-color: var(--green);
+}
+.sugg.none {
+  border-color: #8a949e;
+}
+.lbl {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-bottom: 4px;
+}
+.meter {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0 2px;
+}
+.meter i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #e4e8ec;
+}
+.meter i.on {
+  background: #2f3b46;
+}
+ul.why {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.warn {
+  background: #fff7e6;
+  border: 1px solid #f1d08a;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+.warn b {
+  display: block;
+  margin-bottom: 2px;
+}
+.nums {
+  margin-top: 10px;
+}
+.nb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 6px 0;
+}
+.nb .t {
+  width: 84px;
+}
+.nb .track {
+  flex: 1;
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.nb .fill {
+  height: 100%;
+  background: #43505c;
+}
+.nb .v {
+  width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1.5px solid #b9c3cc;
+  color: var(--blue);
+  text-decoration: none;
+  padding: 7px 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.link:before {
+  content: '';
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(var(--blue),var(--blue)) 0 100%/3px 6px no-repeat,linear-gradient(var(--blue),var(--blue)) 5px 100%/3px 10px no-repeat,linear-gradient(var(--blue),var(--blue)) 10px 100%/3px 4px no-repeat;
+}
+
+/* decision buttons */
+.acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.act {
+  background: #fff;
+  border: 1.5px solid #c9d0d6;
+  border-radius: 14px;
+  padding: 12px 6px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+  min-height: 62px;
+}
+.act.sel {
+  border-color: var(--ink);
+  background: #f1f3f5;
+}
+.act.sug {
+  border-color: var(--brand);
+  border-width: 3px;
+  background: var(--brand2);
+}
+.act small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 3px;
+}
+.primary {
+  width: 100%;
+  background: var(--blue);
+  color: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.primary.green {
+  background: var(--brand);
+}
+.ghost {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid #c9d0d6;
+  border-radius: 14px;
+  padding: 13px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* reason sheet and chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.chip {
+  background: #fff;
+  border: 1.5px solid #c9d0d6;
+  border-radius: 999px;
+  padding: 8px 13px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.chip.sel {
+  border-color: var(--ink);
+  background: #e9edf1;
+  font-weight: 600;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  background: rgba(10,14,18,.42);
+  display: flex;
+  align-items: flex-end;
+  z-index: 20;
+}
+.sheet .in {
+  background: #fff;
+  width: 100%;
+  border-radius: 22px 22px 0 0;
+  padding: 10px 18px 30px;
+}
+.sheet .in:before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: #d3d8dd;
+  margin: 0 auto 12px;
+}
+
+/* undo toast */
+.toast {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 30px;
+  background: #1e2a33;
+  color: #fff;
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  z-index: 15;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.toast button {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: #9cc7ff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* start screen and intro */
+input[type=text] {
+  width: 100%;
+  font: inherit;
+  font-size: 17px;
+  padding: 13px;
+  border: 1.5px solid #c9d0d6;
+  border-radius: 14px;
+  margin: 8px 0 14px;
+  background: #fff;
+}
+.steps {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.steps i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9d0d6;
+}
+.steps i.on {
+  background: var(--brand);
+  width: 22px;
+  border-radius: 4px;
+}
+
+/* decisions log */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+td,th {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--sub);
+}
+.chg {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* screen number and home bar */
+.scr {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9aa4ae;
+  letter-spacing: .05em;
+  z-index: 4;
+  background: rgba(255,255,255,.85);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.home {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: #1b1f23;
+  opacity: .85;
+  z-index: 5;
+}
+.prog {
+  height: 6px;
+  background: #e4e8ec;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+
+/* note under the phone */
+.foot {
+  font-size: 12px;
+  color: #3c4650;
+  text-align: center;
+  padding: 6px 10px 6px;
+  max-width: 430px;
+  margin: 0 auto;
+  line-height: 1.45;
+}
+.foot button {
+  background: none;
+  border: 0;
+  color: #1d4f91;
+  text-decoration: underline;
+  font-size: 12.5px;
+}
+
+/* new photo screen */
+.vf {
+  position: relative;
+  height: 270px;
+  border-radius: 16px;
+  background: #22272c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.vf .mat {
+  width: 70%;
+  height: 62%;
+  background: #f4f4f2;
+  border-radius: 12px;
+  border: 2px dashed #9aa4ae;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b747d;
+  font-size: 14px;
+  text-align: center;
+  padding: 10px;
+}
+ol.tips {
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: 22px;
+  margin: 0 0 12px;
+}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="phone" id="app" aria-live="polite"></div></div>
+<p class="foot">FreshSight shelf check, prototype v3.1. Every item shown is a real output from the revised model: 9 items from the test set and 5 from the Challenge Set. Buttons work, but nothing is sent anywhere. <button onclick="resetDemo()">Reset the demo</button></p>
+
+<script>
+// the 14 items from my notebook (Outputs_v2/D2_prototype_items.json), pasted in as they are.
+// 9 from the test set and 5 from the Challenge Set (the 5 Challenge ones are in Table E1)
+const DATA = {"items": [{"id": "FS-01080", "src": "test", "produce": "Orange", "zone": "Chilled", "pack": "Loose", "days": 1, "firm": 9.1, "spots": 2.6, "bruise": 1.6, "mould": 0, "moist": 3.0, "colour": 8.9, "temp": 7.9, "hum": 60.2, "weight": 186.7, "sharp": 52.0, "occ": 6.8, "bright": 90.7, "photo": [], "p": {"Borderline": 0.03, "Fresh": 0.97, "Spoiled": 0.0}, "pred": "Fresh", "conf": 0.97, "lane": "keep", "top": ["surface_spots_pct", "moisture_loss_pct", "firmness_score"], "truth": "Fresh"}, {"id": "FS-01051", "src": "test", "produce": "Orange", "zone": "Ambient", "pack": "Loose", "days": 5, "firm": 6.6, "spots": 6.5, "bruise": 0.9, "mould": 0, "moist": 2.7, "colour": 7.7, "temp": 17.9, "hum": 63.2, "weight": 153.6, "sharp": 88.7, "occ": 6.4, "bright": 106.4, "photo": [], "p": {"Borderline": 0.18, "Fresh": 0.818, "Spoiled": 0.002}, "pred": "Fresh", "conf": 0.818, "lane": "keep", "top": ["moisture_loss_pct", "bruise_area_pct", "mold_indicator"], "truth": "Fresh"}, {"id": "FS-00389", "src": "test", "produce": "Tomato", "zone": "Chilled", "pack": "Loose", "days": 2, "firm": 9.4, "spots": 0.6, "bruise": 3.1, "mould": 0, "moist": 4.1, "colour": 9.3, "temp": 7.4, "hum": 61.2, "weight": 123.1, "sharp": 61.3, "occ": 8.9, "bright": 144.7, "photo": [], "p": {"Borderline": 0.046, "Fresh": 0.954, "Spoiled": 0.0}, "pred": "Fresh", "conf": 0.954, "lane": "keep", "top": ["surface_spots_pct", "firmness_score", "color_quality_score"], "truth": "Fresh"}, {"id": "FS-01579", "src": "test", "produce": "Tomato", "zone": "Ambient", "pack": "Loose", "days": 6, "firm": 7.2, "spots": 7.6, "bruise": 6.0, "mould": 0, "moist": 4.3, "colour": 7.7, "temp": 19.3, "hum": 70.3, "weight": 156.5, "sharp": 56.2, "occ": 8.3, "bright": 136.1, "photo": [], "p": {"Borderline": 0.643, "Fresh": 0.332, "Spoiled": 0.025}, "pred": "Borderline", "conf": 0.643, "lane": "discount", "top": ["bruise_area_pct", "storage_temp_c", "moisture_loss_pct"], "truth": "Fresh"}, {"id": "FS-00424", "src": "test", "produce": "Apple", "zone": "Ambient", "pack": "Loose", "days": 3, "firm": 7.0, "spots": 11.6, "bruise": 0.8, "mould": 0, "moist": 6.0, "colour": 5.2, "temp": 18.8, "hum": 62.0, "weight": 132.1, "sharp": 60.4, "occ": 2.3, "bright": 114.0, "photo": [], "p": {"Borderline": 0.727, "Fresh": 0.17, "Spoiled": 0.103}, "pred": "Borderline", "conf": 0.727, "lane": "discount", "top": ["color_quality_score", "surface_spots_pct", "storage_temp_c"], "truth": "Borderline"}, {"id": "FS-01354", "src": "test", "produce": "Tomato", "zone": "Chilled", "pack": "Loose", "days": 3, "firm": 7.6, "spots": 8.9, "bruise": 6.3, "mould": 0, "moist": 4.1, "colour": 7.7, "temp": 5.0, "hum": 55.8, "weight": 138.3, "sharp": 97.7, "occ": 12.3, "bright": 156.0, "photo": ["difficult"], "p": {"Borderline": 0.616, "Fresh": 0.361, "Spoiled": 0.023}, "pred": "Borderline", "conf": 0.616, "lane": "retake", "top": ["bruise_area_pct", "firmness_score", "surface_spots_pct"], "truth": "Borderline"}, {"id": "FS-00815", "src": "test", "produce": "Apple", "zone": "Ambient", "pack": "Tray", "days": 10, "firm": 3.3, "spots": 16.0, "bruise": 3.4, "mould": 1, "moist": 10.8, "colour": 6.0, "temp": 21.5, "hum": 60.7, "weight": 201.8, "sharp": 62.6, "occ": 5.6, "bright": 97.5, "photo": [], "p": {"Borderline": 0.004, "Fresh": 0.0, "Spoiled": 0.996}, "pred": "Spoiled", "conf": 0.996, "lane": "check", "top": ["firmness_score", "moisture_loss_pct", "surface_spots_pct"], "truth": "Spoiled"}, {"id": "FS-00607", "src": "test", "produce": "Apple", "zone": "Chilled", "pack": "Tray", "days": 6, "firm": 5.4, "spots": 11.8, "bruise": 5.0, "mould": 0, "moist": 9.1, "colour": 6.6, "temp": 8.4, "hum": 57.7, "weight": 174.8, "sharp": 96.6, "occ": 10.5, "bright": 163.3, "photo": [], "p": {"Borderline": 0.133, "Fresh": 0.003, "Spoiled": 0.864}, "pred": "Spoiled", "conf": 0.864, "lane": "check", "top": ["moisture_loss_pct", "firmness_score", "surface_spots_pct"], "truth": "Spoiled"}, {"id": "FS-00746", "src": "test", "produce": "Pear", "zone": "Ambient", "pack": "Loose", "days": 7, "firm": 7.5, "spots": 4.8, "bruise": 0.9, "mould": 1, "moist": 4.7, "colour": 8.2, "temp": 19.3, "hum": 71.4, "weight": 199.1, "sharp": 85.9, "occ": 5.6, "bright": 101.6, "photo": [], "p": {"Borderline": 0.551, "Fresh": 0.445, "Spoiled": 0.004}, "pred": "Borderline", "conf": 0.551, "lane": "check", "top": ["mold_indicator", "weight_g", "firmness_score"], "truth": "Borderline"}, {"id": "CH-00109", "src": "challenge", "produce": "Orange", "zone": "Ambient", "pack": "Bag", "days": 0, "firm": 8.3, "spots": 0.7, "bruise": 1.0, "mould": 0, "moist": 3.4, "colour": 8.8, "temp": 24.3, "hum": 48.1, "weight": 208.5, "sharp": 70.9, "occ": 1.4, "bright": 85.4, "photo": [], "p": {"Borderline": 0.015, "Fresh": 0.985, "Spoiled": 0.0}, "pred": "Fresh", "conf": 0.985, "lane": "keep", "top": ["surface_spots_pct", "moisture_loss_pct", "days_since_delivery"], "truth": "Fresh"}, {"id": "CH-00042", "src": "challenge", "produce": "Banana", "zone": "Chilled", "pack": "Loose", "days": 8, "firm": 7.4, "spots": 3.5, "bruise": 4.0, "mould": 0, "moist": 6.3, "colour": 6.8, "temp": 8.5, "hum": 68.0, "weight": 147.4, "sharp": 31.4, "occ": 31.6, "bright": 103.6, "photo": ["difficult", "blurry", "hidden"], "p": {"Borderline": 0.509, "Fresh": 0.468, "Spoiled": 0.023}, "pred": "Borderline", "conf": 0.509, "lane": "retake", "top": ["color_quality_score", "bruise_area_pct", "humidity_pct"], "truth": "Fresh"}, {"id": "CH-00006", "src": "challenge", "produce": "Apple", "zone": "Ambient", "pack": "Tray", "days": 10, "firm": 5.7, "spots": 13.5, "bruise": 0.9, "mould": 0, "moist": 9.8, "colour": 7.7, "temp": 22.9, "hum": 53.4, "weight": 180.3, "sharp": 44.4, "occ": 17.0, "bright": 104.8, "photo": ["difficult"], "p": {"Borderline": 0.202, "Fresh": 0.006, "Spoiled": 0.791}, "pred": "Spoiled", "conf": 0.791, "lane": "check", "top": ["moisture_loss_pct", "surface_spots_pct", "firmness_score"], "truth": "Borderline"}, {"id": "CH-00004", "src": "challenge", "produce": "Tomato", "zone": "Ambient", "pack": "Loose", "days": 11, "firm": 5.0, "spots": 16.7, "bruise": 1.2, "mould": 0, "moist": 9.9, "colour": 3.9, "temp": 22.7, "hum": 53.7, "weight": 145.1, "sharp": 31.9, "occ": 41.4, "bright": 44.7, "photo": ["difficult", "blurry", "hidden", "dark"], "p": {"Borderline": 0.043, "Fresh": 0.0, "Spoiled": 0.957}, "pred": "Spoiled", "conf": 0.957, "lane": "check", "top": ["surface_spots_pct", "moisture_loss_pct", "firmness_score"], "truth": "Spoiled"}, {"id": "CH-00192", "src": "challenge", "produce": "Banana", "zone": "Ambient", "pack": "Loose", "days": 4, "firm": 7.7, "spots": 9.3, "bruise": 0.8, "mould": 0, "moist": 1.9, "colour": 6.5, "temp": 25.3, "hum": 54.8, "weight": 142.8, "sharp": 75.4, "occ": 36.6, "bright": 55.3, "photo": ["difficult", "hidden", "dark"], "p": {"Borderline": 0.251, "Fresh": 0.748, "Spoiled": 0.001}, "pred": "Fresh", "conf": 0.748, "lane": "retake", "top": ["moisture_loss_pct", "bruise_area_pct", "mold_indicator"], "truth": "Spoiled"}], "bounds": {"sh": 33.9, "oc": 22.3, "bl": 75.2, "bh": 190.4}};
+</script>
+
+<script>
+const ITEMS = DATA.items;
+const SAVE_KEY = 'freshsight-prototype';
+
+// the four groups, riskiest first (plain words from Table 9 in the report)
+const LANES = {
+  check: { title: 'Look at it now', sub: 'Might be going off', icon: 'warn' },
+  retake: { title: 'Take a new photo', sub: 'Photo too poor to judge', icon: 'cam' },
+  discount: { title: 'Add a discount sticker', sub: 'Getting near the end', icon: 'tag' },
+  keep: { title: 'Leave on the shelf', sub: 'Looks fresh', icon: 'tick' }
+};
+const LANE_ORDER = ['check', 'retake', 'discount', 'keep'];
+const ACTIONS = { keep: 'Leave on shelf', discount: 'Discount', remove: 'Remove from sale' };
+
+const ICONS = {
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="19" r="1.2" fill="#fff"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5" fill="#fff"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
+};
+
+// fake phone status bar at the top (time, signal, battery)
+const STATUS_BAR = '<div class="status"><span>9:41</span><span class="isl"></span><span><svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff" opacity=".6"/></svg></span></div>';
+
+const PRODUCE_COLOURS = { Apple: '#b8322a', Banana: '#e3bd2f', Orange: '#e07b1f', Pear: '#93b043', Tomato: '#cf3424' };
+
+// screen numbers from my report, shown in the bottom corner
+const SCREEN_LABELS = { start: 'S1', intro: 'S2', queue: 'S3', item: 'S4', retake: 'S5', log: 'S7', about: 'S8', audit: 'S9' };
+
+
+// ---------- saved state ----------
+
+function newState() {
+  return { view: 'start', staff: '', intro: 0, decisions: {}, current: null, showNumbers: false, byEye: {}, paused: false };
+}
+
+let state;
+try {
+  state = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+} catch (e) {
+  state = null;
+}
+if (!state) state = newState();
+
+// things that don't need saving (popup sheet and the undo toast)
+const ui = { sheet: null, toast: null, toastTimer: null };
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function resetDemo() {
+  state = newState();
+  save();
+  render();
+}
+
+
+// ---------- small helpers ----------
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function findItem(id) {
+  return ITEMS.find(it => it.id === id);
+}
+
+function lower(it) {
+  return it.produce.toLowerCase();
+}
+
+function laneIcon(lane) {
+  return `<span class="ic c-${lane}" aria-hidden="true">${ICONS[LANES[lane].icon]}</span>`;
+}
+
+// turns the photo flags into words, e.g. "blurry and too dark"
+function photoProblems(it) {
+  const words = { difficult: 'taken in poor conditions', blurry: 'blurry', hidden: 'partly hidden', dark: 'too dark', bright: 'too bright' };
+  const list = it.photo.filter(p => p !== 'difficult').map(p => words[p]);
+  if (!list.length) list.push(words.difficult);
+  if (list.length === 1) return list[0];
+  return list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+}
+
+function photoIs(it) {
+  const onlyDifficult = it.photo.length === 1 && it.photo[0] === 'difficult';
+  return (onlyDifficult ? 'was ' : 'is ') + photoProblems(it);
+}
+
+// what the system suggests, or null if it shouldn't suggest anything
+function suggestion(it) {
+  if (state.byEye[it.id] || state.paused) return null;
+  if (it.lane === 'check' && it.pred === 'Spoiled') return 'remove';
+  if (it.lane === 'discount') return 'discount';
+  if (it.lane === 'keep') return 'keep';
+  return null;
+}
+
+// confidence in plain words, plus how many of the 3 bars to fill.
+// on a poor photo it doesn't give a level at all (Pattern 3)
+function howSure(it) {
+  if (it.lane === 'retake') return { words: "Can't tell from this photo", bars: 0 };
+  if (it.photo.length) return { words: 'Less reliable on this photo', bars: 0 };
+  if (it.conf >= 0.8) return { words: 'Quite sure', bars: 3 };
+  if (it.conf >= 0.6) return { words: 'Fairly sure', bars: 2 };
+  return { words: 'Not sure', bars: 1 };
+}
+
+function headline(it) {
+  const n = lower(it);
+  if (state.paused) return 'The checker is paused in this store. Check the ' + n + ' by eye and choose what to do.';
+  if (state.byEye[it.id]) return 'Check the ' + n + " by eye and choose what to do. The system won't suggest anything without a clear photo.";
+  if (it.lane === 'retake') return 'This photo ' + photoIs(it) + ", so the system can't judge it. Take a new photo, or check the " + n + ' by eye.';
+  if (it.lane === 'check' && it.pred === 'Spoiled') return 'This ' + n + ' may be going off. Have a close look, and if it is, remove it from sale.';
+  if (it.lane === 'check') return "The system can't decide about this " + n + '. Please have a look and choose.';
+  if (it.lane === 'discount') return 'This ' + n + ' is getting near the end of its life. A discount is suggested.';
+  return 'This ' + n + ' looks fresh. It can stay on the shelf.';
+}
+
+// the "Why" list - one plain sentence for each of the top features the model used
+function reasons(it) {
+  const FRESH_AVG_DAYS = 3.6;
+  const sentences = {
+    days_since_delivery: () => it.days > FRESH_AVG_DAYS + 1
+      ? 'On the shelf ' + it.days + ' days (fresh items are usually under 4)'
+      : 'Delivered recently (' + it.days + ' day' + (it.days === 1 ? '' : 's') + ' ago)',
+    firmness_score: () => it.firm < 7 ? 'Feels soft (' + it.firm + ' out of 10)' : 'Still firm (' + it.firm + ' out of 10)',
+    surface_spots_pct: () => it.spots > 8 ? 'Lots of spots (' + it.spots + '% of the skin)' : 'Few spots (' + it.spots + '% of the skin)',
+    moisture_loss_pct: () => it.moist > 6 ? 'Drying out (lost ' + it.moist + '% of its moisture)' : 'Not drying out (lost ' + it.moist + '% of its moisture)',
+    bruise_area_pct: () => it.bruise > 3.5 ? 'Bruised (' + it.bruise + '% of the skin)' : 'Hardly bruised (' + it.bruise + '% of the skin)',
+    mold_indicator: () => it.mould ? 'Mould spotted on the photo' : 'No mould spotted',
+    color_quality_score: () => it.colour < 7 ? 'Colour has faded (' + it.colour + ' out of 10)' : 'Good colour (' + it.colour + ' out of 10)',
+    storage_temp_c: () => 'Stored at ' + it.temp + '°C',
+    humidity_pct: () => 'Humidity around it is ' + it.hum + '%',
+    weight_g: () => 'Weighs ' + Math.round(it.weight) + ' g'
+  };
+  return it.top.filter(k => sentences[k]).map(k => sentences[k]());
+}
+
+
+// ---------- drawing the fruit ----------
+
+// small picture for the list, with the group icon in the corner
+function thumbnail(it, lane) {
+  const colour = PRODUCE_COLOURS[it.produce] || '#999';
+  let shape;
+  if (it.produce === 'Banana') shape = `<path d="M8 26 Q22 36 38 18 Q40 16 40 20 Q26 42 7 29Z" fill="${colour}"/>`;
+  else if (it.produce === 'Pear') shape = `<path d="M22 7 C19 7 19 14 17 16 C12 20 13 36 22 36 C31 36 32 20 27 16 C25 14 25 7 22 7Z" fill="${colour}"/>`;
+  else shape = `<circle cx="22" cy="23" r="13" fill="${colour}"/>`;
+
+  let spots = '';
+  const count = Math.min(8, Math.round(it.spots / 2));
+  for (let k = 0; k < count; k++) {
+    spots += `<circle cx="${17 + (k * 7) % 12}" cy="${18 + (k * 5) % 11}" r="1.4" fill="#4a3324" opacity=".55"/>`;
+  }
+
+  const badge = ICONS[LANES[lane].icon].replace('<svg ', '<svg style="width:12px;height:12px" ');
+  return `<span class="thumb" style="position:relative" aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><rect width="44" height="44" fill="#efeae0"/>${shape}${spots}</svg>`
+    + `<span class="ic c-${lane}" style="position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:7px;border:2px solid #fff">${badge}</span></span>`;
+}
+
+// the big "photo" on the item screen. Blur, darkness and the grey block
+// come from the real sharpness, brightness and occlusion numbers
+function bigPhoto(it) {
+  const colour = PRODUCE_COLOURS[it.produce] || '#999';
+  const blur = Math.max(0, (68 - it.sharp) / 6).toFixed(1);
+  const dark = Math.min(0.72, Math.max(0, (130 - it.bright) / 150)).toFixed(2);
+  const hidden = Math.min(60, it.occ);
+  const banana = it.produce === 'Banana';
+
+  let shape;
+  if (banana) shape = `<path d="M70 120 Q150 175 250 95 Q262 88 258 104 Q160 205 64 132 Q58 122 70 120Z" fill="${colour}"/>`;
+  else if (it.produce === 'Pear') shape = `<path d="M160 40 C140 40 140 80 128 95 C100 120 108 168 160 168 C212 168 220 120 192 95 C180 80 180 40 160 40Z" fill="${colour}"/>`;
+  else shape = `<ellipse cx="160" cy="104" rx="${it.produce === 'Orange' ? 62 : 58}" ry="${it.produce === 'Tomato' ? 52 : 58}" fill="${colour}"/>`;
+
+  const cx = banana ? 175 : 160;
+  const cy = banana ? 128 : 104;
+  let spots = '';
+  const count = Math.round(it.spots * 1.6);
+  for (let k = 0; k < count; k++) {
+    const angle = k * 2.4;
+    const r = 8 + (k * 13 % 40);
+    const x = (cx + Math.cos(angle) * r).toFixed(0);
+    const y = (cy + Math.sin(angle) * r * (banana ? 0.35 : 0.8)).toFixed(0);
+    spots += `<circle cx="${x}" cy="${y}" r="${2 + k % 3}" fill="#4a3324" opacity=".55"/>`;
+  }
+
+  const mould = it.mould ? '<circle cx="185" cy="80" r="11" fill="#cfd8c4" opacity=".9"/><circle cx="196" cy="90" r="7" fill="#b9c4ad"/>' : '';
+  const cover = hidden > 2 ? `<rect x="${320 - 320 * hidden / 100}" width="${320 * hidden / 100}" height="190" fill="#3a3f44"/>` : '';
+
+  return `<svg class="photo" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo of the ${lower(it)}">`
+    + `<defs><filter id="b"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><rect width="320" height="190" fill="#d9d3c5"/>`
+    + `<g filter="url(#b)">${shape}${spots}${mould}</g><rect width="320" height="190" fill="#000" opacity="${dark}"/>${cover}</svg>`;
+}
+
+
+// ---------- drawing the page ----------
+
+const SCREENS = {
+  start: startScreen,
+  intro: introScreen,
+  queue: listScreen,
+  item: itemScreen,
+  retake: retakeScreen,
+  log: logScreen,
+  about: aboutScreen,
+  audit: auditScreen
+};
+
+function render() {
+  const app = document.getElementById('app');
+  const screen = SCREENS[state.view];
+  let h = screen ? screen() : '';
+
+  if (ui.toast) h += `<div class="toast" role="status"><span>${escapeHtml(ui.toast.msg)}</span><button onclick="undo()">Undo</button></div>`;
+
+  const label = ui.sheet && ui.sheet.type === 'reason' ? 'S6' : SCREEN_LABELS[state.view];
+  h += `<span class="scr" aria-hidden="true">${label}</span>`;
+
+  app.innerHTML = STATUS_BAR + h + '<span class="home" aria-hidden="true"></span>';
+  if (ui.sheet) app.insertAdjacentHTML('beforeend', sheetHtml());
+
+  const focusMe = app.querySelector('[data-focus]');
+  if (focusMe) focusMe.focus({ preventScroll: true });
+}
+
+function go(view) {
+  state.view = view;
+  save();
+  render();
+}
+
+
+// S1 - who's checking
+function startScreen() {
+  return '<div class="bar"><h1>FreshSight shelf check</h1></div><div class="body"><div class="card">'
+    + `<p class="big">Who's checking today?</p>`
+    + '<p class="p">Your name goes next to every decision, so the supervisor knows who checked what.</p>'
+    + '<label class="small" for="nm">Your name</label>'
+    + `<input type="text" id="nm" data-focus value="${escapeHtml(state.staff)}" placeholder="e.g. Sam">`
+    + '<button class="primary green" onclick="startShift()">Start</button>'
+    + '</div></div>';
+}
+
+function startShift() {
+  const nameBox = document.getElementById('nm');
+  const name = nameBox.value.trim();
+  if (!name) {
+    nameBox.focus();
+    return;
+  }
+  state.staff = name;
+  // skip the intro if they've already seen it
+  state.view = state.intro >= 3 ? 'queue' : 'intro';
+  save();
+  render();
+}
+
+
+// S2 - three intro cards
+const INTRO_STEPS = [
+  ['Your list is sorted for you', "Today's items are split into four groups. Start at the top: the items most likely to be unsafe come first."],
+  ['The system suggests, you decide', 'Nothing is removed or kept without you. If you disagree with a suggestion, pick a quick reason so the system can learn.'],
+  ['Bad photos fool it', 'On a blurry, dark or half-hidden photo the system is much less reliable. When that happens it asks you to take a new photo instead of guessing.']
+];
+
+function introScreen() {
+  const i = state.intro;
+  const [title, text] = INTRO_STEPS[i];
+  let h = '<div class="bar"><h1>How it works</h1></div><div class="body">';
+  h += `<div class="card"><p class="small">Step ${i + 1} of 3</p><p class="big">${title}</p><p class="p">${text}</p></div>`;
+
+  // first card also shows the four groups
+  if (i === 0) {
+    for (const lane of LANE_ORDER) {
+      h += `<div class="row">${laneIcon(lane)}<div><b>${LANES[lane].title}</b><span>${LANES[lane].sub}</span></div></div>`;
+    }
+  }
+
+  h += '<div class="steps">' + [0, 1, 2].map(k => `<i class="${k === i ? 'on' : ''}"></i>`).join('') + '</div>';
+  h += `<button class="primary green" data-focus onclick="nextIntro()">${i < 2 ? 'Next' : "Show me today's list"}</button>`;
+  return h + '</div>';
+}
+
+function nextIntro() {
+  state.intro++;
+  if (state.intro >= 3) state.view = 'queue';
+  save();
+  render();
+}
+
+
+// S3 - today's list, split into the four groups
+function listScreen() {
+  const left = ITEMS.filter(it => !state.decisions[it.id]).length;
+  const done = ITEMS.length - left;
+
+  let h = `<div class="bar"><h1>Today's checks</h1><button onclick="go('about')" aria-label="About this checker">About</button><button onclick="go('log')">My decisions</button></div>`;
+  h += `<div class="body"><p class="small" style="margin:0 0 4px">Produce aisle · checked by ${escapeHtml(state.staff)}</p>`;
+
+  if (state.paused) {
+    h += '<div class="warn"><b>The checker is paused in this store</b>Your supervisor has paused it. Check every item by eye. The groups below are kept only so you know where to start.</div>';
+  }
+
+  // progress card
+  h += `<div class="card" style="padding:14px"><p class="p"><b>${left ? left + ' of ' + ITEMS.length + ' items left' : 'All done for this aisle'}</b></p>`;
+  h += `<div class="prog"><i style="width:${Math.round(100 * done / ITEMS.length)}%"></i></div>`;
+  if (!left) h += '<p class="small" style="margin-top:8px">Your supervisor can see every decision in the log.</p>';
+  h += '</div>';
+
+  for (const lane of LANE_ORDER) {
+    const items = ITEMS.filter(it => it.lane === lane);
+    if (!items.length) continue;
+
+    const smallIcon = laneIcon(lane).replace('class="ic', 'style="width:20px;height:20px;border-radius:6px" class="ic');
+    const stillLeft = items.filter(it => !state.decisions[it.id]).length;
+    h += `<div class="lane">${smallIcon}${LANES[lane].title} · ${stillLeft} left</div>`;
+
+    for (const it of items) {
+      const d = state.decisions[it.id];
+      const detail = lane === 'retake' ? 'Photo ' + photoProblems(it) : 'On shelf ' + it.days + ' day' + (it.days === 1 ? '' : 's');
+      const tag = d ? 'Done: ' + ACTIONS[d.action] : it.id;
+      h += `<button class="row${d ? ' done' : ''}" onclick="openItem('${it.id}')">${thumbnail(it, lane)}<div><b>${it.produce}</b><span>${detail}</span></div><span class="tag">${tag}</span></button>`;
+    }
+  }
+  return h + '</div>';
+}
+
+function openItem(id) {
+  ui.toast = null;
+  clearTimeout(ui.toastTimer);
+  state.current = id;
+  state.view = 'item';
+  save();
+  render();
+  window.scrollTo(0, 0);
+}
+
+
+// S4 - one item: photo, suggestion, why, and the decision buttons
+function itemScreen() {
+  const it = findItem(state.current);
+  const sugg = suggestion(it);
+  const sure = howSure(it);
+  const d = state.decisions[it.id];
+  const byEye = state.byEye[it.id] || state.paused;
+  const lane = byEye ? 'none' : it.lane;
+
+  let h = `<div class="bar"><button onclick="go('queue')" aria-label="Back to list">Back</button><h1>${it.produce} · ${it.id}</h1></div><div class="body">`;
+  h += bigPhoto(it) + `<p class="small" style="margin:6px 0 12px">${it.zone} section · ${it.pack.toLowerCase()} · on shelf ${it.days} days</p>`;
+
+  // warnings about the photo
+  if (it.lane !== 'retake' && it.photo.length && !byEye) {
+    h += `<div class="warn"><b>This photo ${photoIs(it)}</b>Look at the item yourself before you decide. The system is less reliable on photos like this.</div>`;
+  }
+  if (it.lane === 'retake' && !byEye) {
+    h += `<div class="warn"><b>This photo is too poor to trust</b>On photos like this the system gets about 4 in 10 answers wrong, so it won't guess.</div>`;
+  }
+
+  h += `<div class="card sugg ${lane}"><div class="lbl">${sugg ? 'Suggested' : 'What to do'}</div><p class="big">${byEye ? 'Check it by eye' : LANES[it.lane].title}</p><p class="p">${escapeHtml(headline(it))}</p></div>`;
+
+  // how sure + why, only when the system is actually giving an answer
+  if (!byEye && it.lane !== 'retake') {
+    const bars = [1, 2, 3].map(k => `<i class="${k <= sure.bars ? 'on' : ''}"></i>`).join('');
+    h += `<div class="card"><div class="lbl">How sure is the system?</div><p class="p"><b>${sure.words}</b></p><div class="meter" aria-hidden="true">${bars}</div>`;
+
+    const why = reasons(it);
+    if (why.length) h += `<div class="lbl" style="margin-top:12px">Why</div><ul class="why">${why.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`;
+
+    h += `<button class="link" onclick="toggleNumbers()">${state.showNumbers ? 'Hide the numbers' : 'Show the numbers'}</button>`;
+    if (state.showNumbers) {
+      h += '<div class="nums">';
+      for (const c of ['Fresh', 'Borderline', 'Spoiled']) {
+        const pct = Math.round(it.p[c] * 100);
+        h += `<div class="nb"><span class="t">${c}</span><span class="track"><span class="fill" style="display:block;width:${pct}%"></span></span><span class="v">${pct}%</span></div>`;
+      }
+      h += `<p class="small">These are the model's scores for each group. They are shown for supervisors and are less reliable on poor photos.</p></div>`;
+    }
+    h += '</div>';
+  }
+
+  if (it.lane === 'retake' && !byEye && !d) {
+    h += `<button class="primary" data-focus onclick="go('retake')">Take a new photo</button><button class="ghost" onclick="checkByEye()">Check it by eye instead</button>`;
+  } else {
+    h += '<div class="lbl" style="margin:4px 0 6px">Your decision</div><div class="acts" role="group" aria-label="Your decision">';
+    for (const action of ['keep', 'discount', 'remove']) {
+      const chosen = d && d.action === action ? ' sel' : '';
+      const suggested = sugg === action ? ' sug' : '';
+      h += `<button class="act${chosen}${suggested}" onclick="choose('${action}')">${sugg === action ? '<small>Suggested</small>' : ''}${ACTIONS[action]}</button>`;
+    }
+    h += '</div>';
+    if (d) {
+      const because = d.reason ? ' because "' + escapeHtml(d.reason) + '"' : '';
+      h += `<p class="small" style="margin-top:10px">You chose <b>${ACTIONS[d.action]}</b>${because}. Tap another option to change it.</p>`;
+    }
+  }
+  return h + '</div>';
+}
+
+function toggleNumbers() {
+  state.showNumbers = !state.showNumbers;
+  save();
+  render();
+}
+
+function checkByEye() {
+  state.byEye[state.current] = 1;
+  save();
+  render();
+}
+
+
+// S5 - new photo screen
+function retakeScreen() {
+  const n = lower(findItem(state.current));
+  return `<div class="bar"><button onclick="go('item')">Back</button><h1>New photo</h1></div><div class="body">`
+    + `<div class="vf"><div class="mat">Put the ${n} here, on the white mat</div></div>`
+    + `<ol class="tips"><li>Use the photo station with the light on.</li><li>Put the ${n} on the white mat.</li><li>Make sure all of it is in the frame, with nothing covering it.</li></ol>`
+    + '<button class="primary" data-focus onclick="takePhoto()">Take photo</button></div>';
+}
+
+// can't really take a photo in the demo, so this just explains that
+function takePhoto() {
+  ui.sheet = { type: 'info' };
+  render();
+}
+
+function afterPhoto() {
+  ui.sheet = null;
+  state.byEye[state.current] = 1;
+  state.view = 'item';
+  save();
+  render();
+}
+
+
+// ---------- making a decision ----------
+
+function choose(action) {
+  const it = findItem(state.current);
+  const sugg = suggestion(it);
+  // ask for a reason if there was no suggestion to follow, or they went against it (S6)
+  const needReason = state.byEye[it.id] || state.paused || it.lane === 'retake'
+    || (sugg !== null && action !== sugg) || (it.lane === 'check' && !sugg);
+
+  if (needReason) {
+    // keeping something that might be spoiled needs a proper explanation
+    const mustExplain = it.lane === 'check' && it.pred === 'Spoiled' && action === 'keep';
+    ui.sheet = { type: 'reason', action: action, pick: null, mustExplain: mustExplain };
+    render();
+  } else {
+    saveDecision(action, '');
+  }
+}
+
+function reasonOptions(it, action) {
+  if (state.byEye[it.id] || state.paused || it.lane === 'retake') {
+    return ['Checked it by eye', 'Photo station busy', 'Item is obviously fine', 'Item is obviously bad'];
+  }
+  if (action === 'keep') return ['Looks fine to me', 'The photo was misleading', 'Already checked today'];
+  if (action === 'remove') return ['Looks worse than suggested', 'Mould or smell', 'Damaged packaging'];
+  return ['In between to me', 'Close to its date', 'Small bruise only'];
+}
+
+// S6 - the pop-up sheet at the bottom
+function sheetHtml() {
+  const sheet = ui.sheet;
+
+  if (sheet.type === 'info') {
+    return '<div class="sheet" role="dialog" aria-modal="true"><div class="in"><p class="big">This is a prototype</p>'
+      + `<p class="p">In the real system, the new photo would be checked again here. In this demo a new photo can't be taken, so please check the item by eye and choose.</p><br>`
+      + '<button class="primary" data-focus onclick="afterPhoto()">OK, check by eye</button></div></div>';
+  }
+
+  const it = findItem(state.current);
+  const sugg = suggestion(it);
+  const options = reasonOptions(it, sheet.action);
+  const message = sheet.mustExplain
+    ? 'This item may be unsafe. Please say why it can stay on the shelf.'
+    : 'Pick a quick reason. It helps the supervisor and improves the system.';
+
+  let h = `<div class="sheet" role="dialog" aria-modal="true"><div class="in"><p class="big">${sugg ? 'You chose differently' : 'Why this choice?'}</p><p class="p">${message}</p>`;
+  h += '<div class="chips">';
+  options.forEach((option, i) => {
+    h += `<button class="chip${sheet.pick === option ? ' sel' : ''}" onclick="pickReason(${i})">${escapeHtml(option)}</button>`;
+  });
+  h += '</div>';
+  h += `<button class="primary green" ${sheet.pick ? '' : 'disabled style="opacity:.45"'} onclick="saveReason()">Save: ${ACTIONS[sheet.action]}</button>`;
+  h += '<button class="ghost" onclick="closeSheet()">Cancel</button></div></div>';
+  return h;
+}
+
+function pickReason(i) {
+  ui.sheet.pick = reasonOptions(findItem(state.current), ui.sheet.action)[i];
+  render();
+}
+
+function saveReason() {
+  saveDecision(ui.sheet.action, ui.sheet.pick);
+}
+
+function closeSheet() {
+  ui.sheet = null;
+  render();
+}
+
+function saveDecision(action, reason) {
+  const it = findItem(state.current);
+  const before = state.decisions[it.id] || null;
+  state.decisions[it.id] = {
+    action: action,
+    reason: reason,
+    time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    staff: state.staff,
+    sugg: suggestion(it),
+    eye: !!state.byEye[it.id]
+  };
+
+  ui.sheet = null;
+  ui.toast = { msg: 'Saved: ' + ACTIONS[action] + ' (' + it.produce + ')', id: it.id, before: before };
+  state.view = 'queue';
+  save();
+  render();
+
+  // hide the undo toast after 6 seconds
+  clearTimeout(ui.toastTimer);
+  ui.toastTimer = setTimeout(() => {
+    ui.toast = null;
+    render();
+  }, 6000);
+}
+
+function undo() {
+  const t = ui.toast;
+  if (!t) return;
+  if (t.before) state.decisions[t.id] = t.before;
+  else delete state.decisions[t.id];
+  ui.toast = null;
+  state.current = t.id;
+  state.view = 'item';
+  save();
+  render();
+}
+
+
+// S8 - about the checker, a plain-language model card.
+// the numbers are the revised model's results from Table 6
+function aboutScreen() {
+  return `<div class="bar"><button onclick="go('queue')">Back</button><h1>About this checker</h1></div><div class="body">`
+    + `<div class="card"><div class="lbl">What it does</div><p class="p">It looks at each item's photo, its storage and how long it has been on the shelf, then suggests one of four groups. It never removes an item or marks one as safe. You decide.</p></div>`
+    + '<div class="card"><div class="lbl">How well it worked in testing</div><ul class="why">'
+    + '<li><b>Clear photos:</b> it caught 10 of 12 spoiled items.</li>'
+    + '<li><b>Poor photos:</b> it caught 18 of 25, so it missed about 3 in 10. That is why it asks for a new photo.</li>'
+    + '<li>"Quite sure" means less on a poor photo.</li></ul></div>'
+    + '<div class="card"><div class="lbl">Watch out for</div><p class="p">Agreeing without looking. If an item looks or smells wrong, trust your eyes and remove it, whatever the suggestion says.</p></div>'
+    + '<div class="card"><div class="lbl">Details for supervisors</div><p class="small">Model: logistic regression, version 2 (photo settings removed). Tested on 360 items and a 300-item Challenge Set of harder photos. Checked every week against the targets on the weekly check screen. If it seems wrong, tell your supervisor, who can pause it.</p></div>'
+    + '</div>';
+}
+
+
+// S7 - my decisions log
+function logScreen() {
+  const decided = ITEMS.filter(it => state.decisions[it.id]);
+  const changed = decided.filter(it => {
+    const d = state.decisions[it.id];
+    return d.sugg && d.sugg !== d.action;
+  }).length;
+
+  let h = `<div class="bar"><button onclick="go('queue')">Back</button><h1>My decisions</h1></div><div class="body">`;
+  h += `<div class="card"><p class="p"><b>${decided.length} decisions</b> · ${changed} changed from the suggestion</p>`;
+  h += `<p class="small">For the weekly audit. Every remove or keep decision has a name next to it.</p><button class="link" onclick="go('audit')">Supervisor: open the weekly check</button></div>`;
+  h += '<div class="card" style="padding:8px">';
+
+  if (!decided.length) {
+    h += '<p class="p" style="padding:6px">No decisions yet.</p>';
+  } else {
+    h += '<table><tr><th>Time</th><th>Item</th><th>Suggested</th><th>Decision</th><th>By</th></tr>';
+    for (const it of decided) {
+      const d = state.decisions[it.id];
+      const wasChanged = d.sugg && d.sugg !== d.action;
+      const suggested = d.sugg ? ACTIONS[d.sugg] : (d.eye ? 'Checked by eye' : 'None');
+      const reason = d.reason ? '<br><span class="small">' + escapeHtml(d.reason) + '</span>' : '';
+      h += `<tr><td>${d.time}</td><td>${it.produce}<br><span class="small">${it.id}</span></td><td>${suggested}</td>`
+        + `<td${wasChanged ? ' class="chg"' : ''}>${ACTIONS[d.action]}${wasChanged ? ' (changed)' : ''}${reason}</td><td>${escapeHtml(d.staff)}</td></tr>`;
+    }
+    h += '</table>';
+  }
+  return h + '</div></div>';
+}
+
+
+// S9 - weekly check for the supervisor, with the three pilot targets from Section 6.3
+function auditStats() {
+  const decided = ITEMS.filter(it => state.decisions[it.id]);
+  const spoiled = decided.filter(it => it.truth === 'Spoiled');
+  const retakes = ITEMS.filter(it => it.lane === 'retake').length;
+  return {
+    decided: decided.length,
+    spoiled: spoiled.length,
+    caught: spoiled.filter(it => state.decisions[it.id].action === 'remove').length,
+    missed: spoiled.filter(it => state.decisions[it.id].action === 'keep').length,
+    retakes: retakes,
+    retakeRate: Math.round(100 * retakes / ITEMS.length)
+  };
+}
+
+// one target line. ok is true, false, or null when there's no data yet
+function targetRow(ok, label, value, goal) {
+  const noData = ok === null;
+  const iconClass = noData ? '' : 'c-' + (ok ? 'keep' : 'check');
+  const iconStyle = noData ? 'background:#8a949e' : '';
+  const iconInside = noData ? '?' : ICONS[ok ? 'tick' : 'warn'];
+  const result = noData ? 'Not enough data' : (ok ? 'On target' : 'Missed');
+  return `<div class="row" style="cursor:default"><span class="ic ${iconClass}" style="${iconStyle}" aria-hidden="true">${iconInside}</span>`
+    + `<div><b>${label}</b><span>${value} · target ${goal}</span></div><span class="tag">${result}</span></div>`;
+}
+
+function auditScreen() {
+  const a = auditStats();
+
+  let h = `<div class="bar"><button onclick="go('log')">Back</button><h1>Weekly check</h1></div><div class="body">`;
+  h += `<p class="small" style="margin:0 0 8px">Supervisor view · built from this week's logged decisions</p>`;
+
+  const removed = a.spoiled ? `${a.caught} of ${a.spoiled} (${Math.round(100 * a.caught / a.spoiled)}%)` : 'None checked yet';
+  h += targetRow(a.spoiled ? a.caught / a.spoiled >= 0.9 : null, 'Spoiled items removed', removed, '90% or more');
+  h += targetRow(a.decided ? a.missed === 0 : null, 'Spoiled items left on the shelf', a.decided ? String(a.missed) : 'None checked yet', '0');
+  h += targetRow(a.retakeRate < 15, 'Photos sent for a retake', `${a.retakes} of ${ITEMS.length} (${a.retakeRate}%)`, 'under 15%');
+
+  h += `<p class="small" style="margin:6px 0 12px">In this demo the true quality comes from the dataset. In a store it would come from the supervisor's own spot checks, including items left on the shelf.</p>`;
+  h += '<div class="card"><div class="lbl">If a target is missed</div><p class="p">Pause the checker in this store until the cause is found and fixed. Staff then check every item by eye, and nothing they have logged is lost.</p><br>';
+  if (state.paused) {
+    h += '<p class="p" style="margin-bottom:10px"><b>The checker is paused in this store.</b></p><button class="primary green" onclick="resumeChecker()">Resume the checker</button>';
+  } else {
+    h += '<button class="primary" style="background:var(--red)" onclick="pauseChecker()">Pause the checker in this store</button>';
+  }
+  return h + '</div></div>';
+}
+
+function pauseChecker() {
+  state.paused = true;
+  save();
+  render();
+}
+
+function resumeChecker() {
+  state.paused = false;
+  save();
+  render();
+}
+
+
+// Esc closes the pop-up sheet
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ui.sheet) closeSheet();
+});
+
+render();
+</script>
+</body>
+</html>
