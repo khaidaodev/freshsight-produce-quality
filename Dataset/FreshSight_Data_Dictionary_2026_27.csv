@@ -1,0 +1,24 @@
+field,description,type,notes
+sample_id,Unique record identifier,Identifier,Do not use as a predictive feature
+produce_type,Type of produce,Categorical,"Apple, Banana, Orange, Tomato, Pear"
+origin_region,Supply origin,Categorical,Potential context variable; should be handled carefully
+packaging_type,Packaging format,Categorical,"Loose, Tray, Bag"
+store_zone,Storage zone,Categorical,Ambient or Chilled
+days_since_delivery,Days since produce was delivered,Integer,0–16
+storage_temp_c,Observed storage temperature in Celsius,Numeric,Approx. 2–30
+humidity_pct,Observed relative humidity,Numeric,Approx. 28–95
+weight_g,Produce weight in grams,Numeric,Varies by produce type
+color_quality_score,Colour-based quality score,Numeric,0.5–10; higher is better
+firmness_score,Firmness score,Numeric,0.5–10; higher is firmer
+surface_spots_pct,Estimated percentage of visible surface with spots,Numeric,0–35
+bruise_area_pct,Estimated bruised surface area,Numeric,0–30
+mold_indicator,Whether visible mould is detected,Binary,"0=no, 1=yes"
+moisture_loss_pct,Estimated moisture loss,Numeric,0–22
+image_brightness,Average image brightness,Numeric,Approx. 20–235
+image_contrast,Image contrast measure,Numeric,Approx. 8–95
+image_sharpness,Image sharpness/clarity score,Numeric,2–100; higher is sharper
+occlusion_pct,Approximate percentage of produce obscured in image,Numeric,0–65
+background_type,Image background category,Categorical,"Plain, Shelf, Crate, Mixed"
+background_complexity,Background complexity score,Numeric,1–10
+image_condition,Broad capture condition,Categorical,Standard or Difficult
+quality_label,Target class for produce quality,Target,"Fresh, Borderline, Spoiled"
