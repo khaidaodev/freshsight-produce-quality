@@ -1,0 +1,10 @@
+# Generated when the analysis runs
+Figures_v2/
+Outputs_v2/
+
+# Python and Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
